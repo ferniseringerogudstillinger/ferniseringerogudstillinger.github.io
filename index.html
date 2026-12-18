@@ -73,6 +73,9 @@ textarea{min-height:60px; resize:vertical;}
 .card p{margin:0 0 10px; line-height:1.4; font-size:.92rem;}
 .card .event{font-weight:bold;}
 .card .addr{font-size:.82rem; font-style:italic; color:var(--muted); margin-bottom:8px;}
+.card-actions{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px;}
+.card-actions a{font-size:.76rem; padding:5px 9px; border:1px solid var(--muted); border-radius:4px; color:var(--fg); text-decoration:none; white-space:nowrap; font-family:inherit;}
+.card-actions a:hover{border-color:var(--fg); background:var(--line);}
 .card a{color:#3366cc;}
 .stottet{font-weight:bold; font-size:.85rem; margin-top:10px;}
 .empty{color:var(--muted); font-size:.9rem; padding:20px 0;}
@@ -932,6 +935,93 @@ function renderFilters(){
   document.getElementById("pastBtn").onclick=()=>{showPast=!showPast; renderFilters(); renderList();};
 }
 
+function pad2(n){ return String(n).padStart(2, "0"); }
+
+function dkUtcOffsetHours(y, m, d){
+  function lastSunday(year, month){
+    const dt = new Date(Date.UTC(year, month, 0));
+    dt.setUTCDate(dt.getUTCDate() - dt.getUTCDay());
+    return dt;
+  }
+  const dstStart = lastSunday(y, 3);
+  const dstEnd = lastSunday(y, 10);
+  const cur = new Date(Date.UTC(y, m - 1, d));
+  return (cur >= dstStart && cur < dstEnd) ? 2 : 1;
+}
+
+function parseEventTimes(e){
+  const [y, m, d] = e.date.split("-").map(Number);
+  const txt = e.event || "";
+  const range = txt.match(/kl\.?\s*(\d{1,2})(?:[.:](\d{2}))?\s*[-\u2013]\s*(\d{1,2})(?:[.:](\d{2}))?/i);
+  if(range){
+    const sh = parseInt(range[1], 10), sm = range[2] ? parseInt(range[2], 10) : 0;
+    const eh = parseInt(range[3], 10), em = range[4] ? parseInt(range[4], 10) : 0;
+    return {y, m, d, sh, sm, eh, em, hasTime: true};
+  }
+  const single = txt.match(/kl\.?\s*(\d{1,2})(?:[.:](\d{2}))?/i);
+  if(single){
+    const sh = parseInt(single[1], 10), sm = single[2] ? parseInt(single[2], 10) : 0;
+    let eh = sh + 2;
+    if(eh >= 24) eh -= 24;
+    return {y, m, d, sh, sm, eh, em: sm, hasTime: true};
+  }
+  return {y, m, d, hasTime: false};
+}
+
+function toUtcCompact(y, m, d, h, mi, offset){
+  const dt = new Date(Date.UTC(y, m - 1, d, h - offset, mi));
+  return `${dt.getUTCFullYear()}${pad2(dt.getUTCMonth()+1)}${pad2(dt.getUTCDate())}T${pad2(dt.getUTCHours())}${pad2(dt.getUTCMinutes())}00Z`;
+}
+
+function toUtcIso(y, m, d, h, mi, offset){
+  return new Date(Date.UTC(y, m - 1, d, h - offset, mi)).toISOString();
+}
+
+function mapsUrl(address){
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address || "")}`;
+}
+
+function buildCalendarLinks(e){
+  const t = parseEventTimes(e);
+  const title = encodeURIComponent(e.heading || "");
+  const detailsText = encodeURIComponent([e.event, e.desc].filter(Boolean).join("\n\n"));
+  const location = encodeURIComponent(e.address || "");
+  let startCompact, endCompact, startIso, endIso, allDay = false;
+
+  if(t.hasTime){
+    const offset = dkUtcOffsetHours(t.y, t.m, t.d);
+    startCompact = toUtcCompact(t.y, t.m, t.d, t.sh, t.sm, offset);
+    endCompact = toUtcCompact(t.y, t.m, t.d, t.eh, t.em, offset);
+    startIso = toUtcIso(t.y, t.m, t.d, t.sh, t.sm, offset);
+    endIso = toUtcIso(t.y, t.m, t.d, t.eh, t.em, offset);
+  } else {
+    allDay = true;
+    startCompact = `${t.y}${pad2(t.m)}${pad2(t.d)}`;
+    const next = new Date(Date.UTC(t.y, t.m - 1, t.d + 1));
+    endCompact = `${next.getUTCFullYear()}${pad2(next.getUTCMonth()+1)}${pad2(next.getUTCDate())}`;
+  }
+
+  const googleUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startCompact}/${endCompact}&details=${detailsText}&location=${location}`;
+
+  const outlookUrl = allDay
+    ? `https://outlook.office.com/calendar/0/deeplink/compose?subject=${title}&startdt=${t.y}-${pad2(t.m)}-${pad2(t.d)}&enddt=${t.y}-${pad2(t.m)}-${pad2(t.d)}&body=${detailsText}&location=${location}&allday=true`
+    : `https://outlook.office.com/calendar/0/deeplink/compose?subject=${title}&startdt=${encodeURIComponent(startIso)}&enddt=${encodeURIComponent(endIso)}&body=${detailsText}&location=${location}&allday=false`;
+
+  const icsLines = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ferniseringer og udstillinger//DA", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
+    `UID:${startCompact}-${Math.random().toString(36).slice(2)}@ferniseringerogudstillinger.github.io`,
+    allDay ? `DTSTART;VALUE=DATE:${startCompact}` : `DTSTART:${startCompact}`,
+    allDay ? `DTEND;VALUE=DATE:${endCompact}` : `DTEND:${endCompact}`,
+    `SUMMARY:${(e.heading || "").replace(/,/g, "\\,")}`,
+    `LOCATION:${(e.address || "").replace(/,/g, "\\,")}`,
+    `DESCRIPTION:${[e.event, e.desc].filter(Boolean).join(" ").replace(/,/g, "\\,").replace(/\n/g, " ")}`,
+    "END:VEVENT", "END:VCALENDAR"
+  ];
+  const icsUrl = "data:text/calendar;charset=utf-8," + encodeURIComponent(icsLines.join("\r\n"));
+
+  return {googleUrl, outlookUrl, icsUrl};
+}
+
 function renderList(){
   const list = document.getElementById("list");
   const today = todayStr();
@@ -945,7 +1035,10 @@ function renderList(){
     return e.stottet.toLowerCase().startsWith("ej");
   });
   if(items.length===0){ list.innerHTML = '<p class="empty">Ingen begivenheder matcher.</p>'; return; }
-  list.innerHTML = items.map(e => `
+  list.innerHTML = items.map(e => {
+    const cal = buildCalendarLinks(e);
+    const directions = mapsUrl(e.address);
+    return `
     <div class="card ${e.link ? 'clickable' : ''}" style="--border:${REGIONS[e.region]}" ${e.link ? `data-url="${e.link.url}" role="link" tabindex="0"` : ""}>
       <div class="cardbtns admin-only">
         <button class="btn edit" onclick="editEvent(${e.idx})">✏️ Rediger</button>
@@ -958,10 +1051,17 @@ function renderList(){
       ${e.period ? `<p>${escapeHtml(e.period)}</p>` : ""}
       ${(e.extra||[]).map(x=>`<p>${escapeHtml(x)}</p>`).join("")}
       <p class="addr">${escapeHtml(e.address)}</p>
+      <div class="card-actions">
+        <a href="${directions}" target="_blank" rel="noopener">📍 Vis vej</a>
+        <a href="${cal.googleUrl}" target="_blank" rel="noopener">📅 Google</a>
+        <a href="${cal.outlookUrl}" target="_blank" rel="noopener">📅 Outlook</a>
+        <a href="${cal.icsUrl}" download="begivenhed.ics">📅 Apple/.ics</a>
+      </div>
       ${e.link ? `<p><a href="${e.link.url}" target="_blank" rel="noopener">${escapeHtml(e.link.text)}</a></p>` : ""}
       <p class="stottet">${escapeHtml(e.stottet)}</p>
     </div>
-  `).join("");
+  `;
+  }).join("");
   list.querySelectorAll(".card.clickable").forEach(card=>{
     card.addEventListener("click", (ev)=>{
       if(ev.target.closest("a, button")) return;
