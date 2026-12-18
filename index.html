@@ -1072,14 +1072,14 @@ function renderList(){
       <div class="meta">
         <div class="meta-row">
           <span class="meta-text event-text">📅 ${escapeHtml(e.event || "")}</span>
-          <details class="calmenu">
+          ${e.event && e.event.trim() ? `<details class="calmenu">
             <summary>Tilføj til kalender</summary>
             <div class="calopts">
               <a href="${cal.googleUrl}" target="_blank" rel="noopener">Google Kalender</a>
               <a href="${cal.outlookUrl}" target="_blank" rel="noopener">Outlook</a>
               <a href="${cal.icsUrl}" download="begivenhed.ics">Apple Kalender (.ics)</a>
             </div>
-          </details>
+          </details>` : ""}
         </div>
         <div class="meta-row">
           <span class="meta-text addr-text">📍 ${escapeHtml(e.address)}</span>
