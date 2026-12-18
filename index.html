@@ -63,25 +63,41 @@ textarea{min-height:60px; resize:vertical;}
 .card.clickable:hover{box-shadow:0 2px 10px rgba(0,0,0,.08);}
 .card.clickable:focus-visible{outline:2px solid var(--border); outline-offset:2px;}
 .card h2{font-size:1.05rem; margin:0 0 8px; padding-right:60px;}
+.card-top{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; padding-right:60px;}
 .badge{
   display:inline-block; font-size:.68rem; font-weight:bold; letter-spacing:.03em;
   padding:2px 8px; border-radius:3px; background:var(--border); color:#333;
-  margin-bottom:10px;
 }
+.stottet-pill{display:inline-block; font-size:.68rem; font-weight:bold; letter-spacing:.02em; padding:2px 9px; border-radius:999px; white-space:nowrap;}
+.stottet-pill.yes{background:#BFE3C9; color:#1F6B3A;}
+.stottet-pill.no{background:transparent; border:1px solid var(--muted); color:var(--muted);}
 .newtag{display:inline-block; font-size:.62rem; font-weight:bold; letter-spacing:.03em; background:var(--accent); color:#1a1a1a; border-radius:3px; padding:1px 6px; vertical-align:middle; margin-left:6px;}
-.addcal{margin-top:4px;}
 .card p{margin:0 0 10px; line-height:1.4; font-size:.92rem;}
-.card .event{font-weight:bold;}
-.card .addr{font-size:.82rem; font-style:italic; color:var(--muted); margin-bottom:8px;}
-.card-actions{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px;}
-.card-actions a{font-size:.76rem; padding:5px 9px; border:1px solid var(--muted); border-radius:4px; color:var(--fg); text-decoration:none; white-space:nowrap; font-family:inherit;}
-.card-actions a:hover{border-color:var(--fg); background:var(--line);}
+.card .desc{margin-bottom:8px;}
+.card .period{font-size:.82rem; color:var(--muted); margin-bottom:8px;}
+.extra-list{margin:0 0 10px; padding-left:18px; font-size:.84rem; color:var(--muted); line-height:1.5;}
+.extra-list li{margin-bottom:3px;}
+.meta{border-top:1px solid var(--line); margin-top:10px; padding-top:10px; display:flex; flex-direction:column; gap:8px;}
+.meta-row{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;}
+.meta-text{font-size:.88rem; flex:1 1 auto; min-width:0;}
+.meta-text.event-text{font-weight:bold;}
+.meta-text.addr-text{font-style:italic; color:var(--muted);}
+.meta-btn{font-size:.76rem; padding:5px 10px; border:1px solid var(--muted); border-radius:4px; color:var(--fg); text-decoration:none; white-space:nowrap; flex-shrink:0; font-family:inherit;}
+.meta-btn:hover{border-color:var(--fg); background:var(--line);}
+details.calmenu{flex-shrink:0; border:none; padding:0; margin:0;}
+details.calmenu summary{list-style:none; cursor:pointer; font-weight:normal; font-size:.76rem; padding:5px 10px; border:1px solid var(--muted); border-radius:4px; display:inline-block;}
+details.calmenu summary::-webkit-details-marker{display:none;}
+details.calmenu[open] summary{border-color:var(--fg); background:var(--line);}
+details.calmenu .calopts{display:flex; flex-direction:column; gap:4px; margin-top:6px; padding:6px; border:1px solid var(--line); border-radius:4px; background:var(--card-bg); min-width:170px;}
+details.calmenu .calopts a{font-size:.8rem; padding:4px 8px; border-radius:3px; text-decoration:none; color:var(--fg);}
+details.calmenu .calopts a:hover{background:var(--line);}
+.link-row{display:inline-block; font-size:.88rem;}
 .card a{color:#3366cc;}
-.stottet{font-weight:bold; font-size:.85rem; margin-top:10px;}
 .empty{color:var(--muted); font-size:.9rem; padding:20px 0;}
 .hint{font-size:.78rem; color:var(--muted); margin:-6px 0 18px;}
 body:not(.admin) .admin-only{display:none !important;}
 body:not(.admin) .card h2{padding-right:0;}
+body:not(.admin) .card-top{padding-right:0;}
 .promo{
   display:flex; justify-content:space-between; align-items:center; gap:10px;
   border:1px solid var(--line); border-radius:6px; padding:10px 14px;
@@ -1038,33 +1054,45 @@ function renderList(){
   list.innerHTML = items.map(e => {
     const cal = buildCalendarLinks(e);
     const directions = mapsUrl(e.address);
+    const stotteClass = e.stottet.toLowerCase().startsWith("støttet") ? "yes" : "no";
     return `
     <div class="card ${e.link ? 'clickable' : ''}" style="--border:${REGIONS[e.region]}" ${e.link ? `data-url="${e.link.url}" role="link" tabindex="0"` : ""}>
       <div class="cardbtns admin-only">
         <button class="btn edit" onclick="editEvent(${e.idx})">✏️ Rediger</button>
         <button class="btn danger del" onclick="deleteEvent(${e.idx})">🗑 Slet</button>
       </div>
-      <h2>${heading(e)}${isNew(e) ? ' <span class="newtag">NYT</span>' : ''}</h2>
-      <span class="badge">${e.region.toUpperCase()}</span>
-      <p>${descHtml(e)}</p>
-      <p class="event">${escapeHtml(e.event || "")}</p>
-      ${e.period ? `<p>${escapeHtml(e.period)}</p>` : ""}
-      ${(e.extra||[]).map(x=>`<p>${escapeHtml(x)}</p>`).join("")}
-      <p class="addr">${escapeHtml(e.address)}</p>
-      <div class="card-actions">
-        <a href="${directions}" target="_blank" rel="noopener">📍 Vis vej</a>
-        <a href="${cal.googleUrl}" target="_blank" rel="noopener">📅 Google</a>
-        <a href="${cal.outlookUrl}" target="_blank" rel="noopener">📅 Outlook</a>
-        <a href="${cal.icsUrl}" download="begivenhed.ics">📅 Apple/.ics</a>
+      <div class="card-top">
+        <span class="badge">${e.region.toUpperCase()}</span>
+        <span class="stottet-pill ${stotteClass}">${escapeHtml(e.stottet)}</span>
       </div>
-      ${e.link ? `<p><a href="${e.link.url}" target="_blank" rel="noopener">${escapeHtml(e.link.text)}</a></p>` : ""}
-      <p class="stottet">${escapeHtml(e.stottet)}</p>
+      <h2>${heading(e)}${isNew(e) ? ' <span class="newtag">NYT</span>' : ''}</h2>
+      <p class="desc">${descHtml(e)}</p>
+      ${e.period ? `<p class="period">${escapeHtml(e.period)}</p>` : ""}
+      ${(e.extra||[]).length ? `<ul class="extra-list">${(e.extra||[]).map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul>` : ""}
+      <div class="meta">
+        <div class="meta-row">
+          <span class="meta-text event-text">📅 ${escapeHtml(e.event || "")}</span>
+          <details class="calmenu">
+            <summary>Tilføj til kalender</summary>
+            <div class="calopts">
+              <a href="${cal.googleUrl}" target="_blank" rel="noopener">Google Kalender</a>
+              <a href="${cal.outlookUrl}" target="_blank" rel="noopener">Outlook</a>
+              <a href="${cal.icsUrl}" download="begivenhed.ics">Apple Kalender (.ics)</a>
+            </div>
+          </details>
+        </div>
+        <div class="meta-row">
+          <span class="meta-text addr-text">📍 ${escapeHtml(e.address)}</span>
+          <a class="meta-btn" href="${directions}" target="_blank" rel="noopener">Vis vej</a>
+        </div>
+        ${e.link ? `<div class="meta-row"><a class="link-row" href="${e.link.url}" target="_blank" rel="noopener">🔗 ${escapeHtml(e.link.text)}</a></div>` : ""}
+      </div>
     </div>
   `;
   }).join("");
   list.querySelectorAll(".card.clickable").forEach(card=>{
     card.addEventListener("click", (ev)=>{
-      if(ev.target.closest("a, button")) return;
+      if(ev.target.closest("a, button, summary")) return;
       window.open(card.dataset.url, "_blank", "noopener");
     });
     card.addEventListener("keydown", (ev)=>{
