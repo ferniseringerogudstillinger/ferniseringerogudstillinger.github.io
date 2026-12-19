@@ -78,26 +78,25 @@ textarea{min-height:60px; resize:vertical;}
 .card .period{font-size:.82rem; color:var(--muted); margin-bottom:8px;}
 .meta{border-top:1px solid var(--line); margin-top:10px; padding-top:10px; display:flex; flex-direction:column; gap:8px;}
 .meta-row{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;}
-.meta-text{font-size:.88rem; flex:1 1 auto; min-width:0; display:inline-flex; align-items:center;}
+.meta-text{font-size:.88rem; flex:1 1 auto; min-width:0; display:inline-flex; align-items:center; color:#1a1a1a;}
 .meta-text.event-text{font-weight:bold;}
-.meta-text.addr-text{font-style:italic; color:var(--muted);}
-.meta-icon{height:17px; width:auto; vertical-align:middle; margin-right:6px; flex-shrink:0;}
-.meta-btn, details.calmenu summary{
+.meta-icon{height:20px; width:auto; vertical-align:middle; margin-right:7px; flex-shrink:0; filter:brightness(0); opacity:.85;}
+.card .meta-btn, .card details.calmenu summary{
   display:inline-flex; align-items:center; gap:5px;
   font-size:.8rem; padding:5px 11px; border-radius:999px;
-  border:1.5px solid #F08CE6; background:transparent; color:var(--fg);
-  text-decoration:none; white-space:nowrap; flex-shrink:0; cursor:pointer; font-family:inherit;
+  border:1.5px solid #F08CE6; background:transparent !important; color:#F08CE6;
+  text-decoration:none; white-space:nowrap; flex-shrink:0; cursor:pointer; font-family:inherit; font-weight:normal;
 }
-.meta-btn:hover, details.calmenu summary:hover{ background:rgba(240,140,230,.15); }
-.meta-btn i, details.calmenu summary i{ color:#F08CE6; font-size:.95rem; }
-details.calmenu{flex-shrink:0; border:none; padding:0; margin:0;}
+.card .meta-btn:hover, .card details.calmenu summary:hover{ background:rgba(240,140,230,.15) !important; }
+.card .meta-btn i, .card details.calmenu summary i{ color:#F08CE6; font-size:.95rem; }
+details.calmenu{flex-shrink:0; border:none !important; padding:0; margin:0; background:transparent !important;}
 details.calmenu summary{list-style:none;}
 details.calmenu summary::-webkit-details-marker{display:none;}
-details.calmenu[open] summary{ background:rgba(240,140,230,.15); }
+.card details.calmenu[open] summary{ background:rgba(240,140,230,.15) !important; }
 details.calmenu .calopts{display:flex; flex-direction:column; gap:4px; margin-top:6px; padding:6px; border:1px solid var(--line); border-radius:4px; background:var(--card-bg); min-width:170px;}
 details.calmenu .calopts a{font-size:.8rem; padding:4px 8px; border-radius:3px; text-decoration:none; color:var(--fg);}
 details.calmenu .calopts a:hover{background:var(--line);}
-.link-row{display:inline-flex; align-items:center; font-size:.88rem;}
+.link-row{display:inline-flex; align-items:center; font-size:.88rem; color:#F08CE6 !important;}
 .extra-list{margin:10px 0 0; padding-left:18px; font-size:.84rem; color:var(--muted); line-height:1.5;}
 .extra-list li{margin-bottom:3px;}
 .card a{color:#3366cc;}
@@ -145,6 +144,10 @@ body:not(.admin) .card-top{padding-right:0;}
 :root.xmas .promo-title, :root.xmas .promo-credit{ color:#fff; }
 :root.xmas details{ background:rgba(10,15,35,.5); border-color:rgba(255,255,255,.35); }
 :root.xmas summary{ color:#fff; }
+:root.xmas details.calmenu{ background:transparent !important; }
+:root.xmas details.calmenu summary{ color:#F08CE6 !important; }
+:root.xmas details.calmenu .calopts{ background:var(--card-bg); }
+:root.xmas details.calmenu .calopts a{ color:var(--fg); }
 .wrap{position:relative; z-index:1;}
 </style><style>artifact-sync,artifact-local{display:contents}</style>
 <style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style></head>
@@ -428,11 +431,7 @@ const EVENTS = [
       "region": "Andet interessant",
       "desc": "Another Life fejrer sit 6 års jubilæum med en aften for samarbejdspartnere, venner, medlemmer og kollegaer fra musik- og kulturlivet. Programmet byder på oplæsning af Lucia Odoom, to panelsamtaler om samarbejde på tværs og bæredygtige fællesskaber/infrastrukturer for kunstnere og kulturarbejdere, koncert med Atusji samt let mad og mingling.",
       "event": "Jubilæum: Torsdag den 21. januar 2027, kl. 17.00-21.00",
-      "extra": [
-          "Program (foreløbigt): 17.00 ankomst, 18.00 oplæsning v. Lucia Odoom, 18.15 & 19.15 panelsamtaler, 20.00 koncert med Atusji, 20.15 mingling",
-          "Afholdes hos ALICE, der er samarbejdspartner for jubilæet",
-          "Invitationen må gerne sendes videre til en kollega"
-      ],
+      "extra": [],
       "address": "ALICE, Nørre Allé 7, 2200 København N",
       "stottet": "Ej støttet",
       "link": {
@@ -450,7 +449,6 @@ const EVENTS = [
       "desc": "Camilla Nørgård inviterer til bogreception for Se ikke fremad – se dig omkring (Don't look forward – look around), 256 sider udgivet på forlaget Space Poetry med layout af Åse Eg Jørgensen. Oplæsning/samtale med Sara Ravn og Camilla Holm Rautenberg (MAPS) samt Oliver Stilling og Cecilie Rubow. Bogen sælges til nedsat pris i dagens anledning.",
       "event": "Bogreception: Torsdag den 17. december 2026, kl. 16-18",
       "extra": [
-          "Bobler, talks, sten …og bog",
           "Museet har åbent til kl. 20"
       ],
       "address": "MAPS – Museum of Art in Public Space, Nørregade 29, Køge",
@@ -497,8 +495,7 @@ const EVENTS = [
       "desc": "Sydhavn Station viser juleudstillingen Juleudstilling på billboard og plakater med Dyveke Bredsdorff (Time Drag (Orlando), forstørret sort/hvidt fotografi på stationens billboard) og Søren Nielsen (Af en anden verden, 15 collager/relieffer i stationens forhal, skabt af genbrugstekstil og plast).",
       "event": "Fernisering: Fredag den 18. december 2026, kl. 15-17",
       "extra": [
-          "Udstillingsperiode: 18. december 2026 – 6. januar 2027, åbent døgnet rundt",
-          "Trinfri adgang samt elevator fra togperronen; offentligt toilet med kørestolsadgang"
+          "Udstillingsperiode: 18. december 2026 – 6. januar 2027, åbent døgnet rundt"
       ],
       "address": "Sydhavn Station, Ernst Kapers Vej 1, 2450 København SV",
       "stottet": "Ej støttet",
