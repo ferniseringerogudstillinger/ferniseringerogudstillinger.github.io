@@ -122,7 +122,7 @@ body:not(.admin) .card-top{padding-right:0;}
 .promo-title{font-weight:bold; font-size:.88rem;}
 .promo-credit{font-size:.72rem; color:var(--muted); white-space:nowrap;}
 .leaves{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0;}
-.leaf{position:absolute; top:-10%; opacity:.7; will-change:transform;
+.leaf{position:absolute; top:-10%; opacity:.7; will-change:transform; transform:translateZ(0); backface-visibility:hidden;
   animation: leaf-fall linear infinite; filter:drop-shadow(0 2px 3px rgba(0,0,0,.15));}
 .leaf.is-logo{opacity:.55;}
 @keyframes leaf-fall{
@@ -144,10 +144,10 @@ body:not(.admin) .card-top{padding-right:0;}
 .xmas-overlay{ position:fixed; inset:0; z-index:-1; display:none;
   background:linear-gradient(180deg, rgba(4,8,24,.4) 0%, rgba(4,8,24,.3) 45%, rgba(4,8,24,.55) 100%); }
 :root.xmas .xmas-overlay{ display:block; }
-:root.xmas .leaf{ opacity:.9; filter:drop-shadow(0 0 2px rgba(255,255,255,.6)); }
-:root.xmas .leaf.snow-gold{ filter:drop-shadow(0 0 4px #ffd166) drop-shadow(0 0 9px rgba(255,209,102,.85)); }
-:root.xmas .leaf.snow-red{ filter:drop-shadow(0 0 4px #ff2d55) drop-shadow(0 0 9px rgba(255,45,85,.85)); }
-:root.xmas .leaf.snow-white{ filter:drop-shadow(0 0 4px #ffffff) drop-shadow(0 0 9px rgba(255,255,255,.85)); }
+:root.xmas .leaf{ opacity:.9; }
+:root.xmas .leaf.snow-gold{ filter:drop-shadow(0 0 3px rgba(255,209,102,.7)); }
+:root.xmas .leaf.snow-red{ filter:drop-shadow(0 0 3px rgba(255,45,85,.7)); }
+:root.xmas .leaf.snow-white{ filter:drop-shadow(0 0 3px rgba(255,255,255,.7)); }
 :root.xmas .promo{ background:rgba(10,15,35,.55); border-color:rgba(255,255,255,.4); }
 :root.xmas .promo-title, :root.xmas .promo-credit{ color:#fff; }
 :root.xmas details{ background:rgba(10,15,35,.5); border-color:rgba(255,255,255,.35); }
@@ -1285,7 +1285,7 @@ function initLeaves(){
   const container = document.querySelector(".leaves");
   if(!container) return;
   container.innerHTML = "";
-  const count = 40;
+  const count = 22;
   const logoColors = [" snow-gold", " snow-red", " snow-white"];
   let logoIndex = 0;
   for(let i=0; i<count; i++){
